@@ -14,6 +14,34 @@ Linode consumers ignore `baseUrl` and resolve each entry's `file` under
 
 ## Operator command
 
+The current deployed release is revision 3: 90 QR-free images for 30 spices and
+three jar SKUs, with names centered on each full sticker. Artwork review and
+explicit production approval were obtained separately.
+Release ID: `edd7d115512679e40bde0a6eeb28f9e32b5cd193eedb1c1fb14777d40d850c6c`.
+Future new UI mappings must likewise deploy **after** the paired artwork.
+
+All 90 previous revision-2 immutable objects are retained alongside the 90 new
+objects. Preview and live Firebase checks validated every one of the 180 WebPs,
+including exact bytes, hashes, headers, and metadata. Linode package verification,
+all 90 deployed UI preview-handler combinations, and the running release-pinned
+portal passed. Both services are healthy with zero automatic restarts, the
+deployment lock is removed, and no orders or allocations were created.
+The updated bundled Tote/Storage Box and three fallback jars require an app
+release; a stock-artwork publication alone does not replace bundled app images.
+
+The previous revision-2 rollout added Cardamom, Garam Masala, Fenugreek Seeds,
+and Saffron while preserving the original 78 images. Its release ID was
+`7dd668c1b323f0ff603fc708bae65611e099db4ae5a68f427b2f45ab4455bdd7`.
+That rollout's verification covered all 90 Firebase WebPs and metadata, Linode package
+hashes/permissions, all twelve new combinations through the deployed UI
+name-resolution and preview handlers, and the running service's release-pinned
+spice-label page. All 113 deployed source/data/font/schema files match local
+SHA-256 hashes. Both services are healthy with zero automatic restarts.
+Public portal/API routes require authentication (401 without credentials);
+the handler checks ran on Linode, not through a signed-in browser or device.
+No customer orders or QR allocations were created. Pre-mapping server backup:
+`/opt/placewell-ui/backups/deploy-20261204T011122Z-1395106/`.
+
 Run the dedicated script from any directory:
 
 ```powershell
@@ -42,6 +70,10 @@ That opt-in runs the normal UI/PDF/QR deployment first, then invokes the
 dedicated stock script. Any stock failure propagates and prevents the final
 deploy-complete message.
 
+Do not use the combined opt-in for a new-key rollout: it publishes the UI
+too early. Deploy the approved stock package with the dedicated script first,
+verify both live manifests, then run the ordinary UI deployment separately.
+
 ## Configuration and prerequisites
 
 Defaults follow `Docs\scripts\deploy.ps1` and the masters repository:
@@ -50,13 +82,37 @@ Defaults follow `Docs\scripts\deploy.ps1` and the masters repository:
 |---|---|---|
 | SSH target | `root@45.56.71.137` | `PLACEWELL_DEPLOY_SERVER` or `-Server` |
 | Firebase project | `placewell-prod-60ef3` | `PLACEWELL_FIREBASE_PROJECT` or `-FirebaseProject` |
-| Masters checkout | `C:\PlaceWell\PlaceWell-StockImageMasters` | `PLACEWELL_STOCK_MASTERS` or `-StockMastersRoot` |
+| Masters checkout | `PlaceWell-StockImageMasters` beside `Docs` in the workspace | `PLACEWELL_STOCK_MASTERS` or `-StockMastersRoot` |
 
 No secret is stored in either script. SSH uses the operator's existing
 OpenSSH key/agent or normal SSH authentication. Firebase uses the existing
 Firebase CLI login or supported CI authentication environment. Required local
-tools are Windows PowerShell 5.1 or newer, Python 3.13.1, `git`, `tar`, `ssh`,
-`scp`, `curl.exe`, and the Firebase CLI.
+tools are Windows PowerShell 5.1 or PowerShell 7, Python 3.13.1, `git`, `tar`,
+`ssh`, `scp`, `curl.exe` (Windows) or `curl` (macOS), and the Firebase CLI.
+The default masters path resolves relative to the script's workspace rather
+than a fixed drive. On macOS, with the pinned Python environment first on
+`PATH`, the local-only path is:
+
+```powershell
+pwsh -NoProfile -File /Users/hussain/PlaceWell/Docs/scripts/deploy_stock_images.ps1 -ValidateOnly
+```
+
+This macOS validation path has passed; it rebuilds, runs the existing release
+tests, checks deterministic bytes, and exercises the Linode package verifier
+locally without SSH or Firebase changes. The full approved macOS publication
+also passed preview verification, Linode activation, live promotion, and final
+verification. A new preview may briefly return 404 during propagation; its
+initial manifest download retries availability for at most 60 seconds. This
+does not bypass any byte, digest, header, or image validation.
+
+Catalog completeness is defined by `PlaceWell-StockImageMasters/release-catalog.json`,
+not a hard-coded asset count. Add the source assets for each required
+spice/SKU/quantity combination, increment that catalog's `manifestRevision`,
+regenerate the inventory, update its provenance checksum, and validate.
+The app's manifest reader accepts dynamic image keys and positive revisions;
+these additional spices do not require a bundled-image or app-code update.
+Historical orders with an explicit null `image_key` are not rewritten by a
+CSV or artwork deployment.
 
 The Linode target assumes AlmaLinux 9 tooling already used by the server:
 `bash`, `python3`, GNU coreutils, `tar`, and `restorecon`. The default root SSH

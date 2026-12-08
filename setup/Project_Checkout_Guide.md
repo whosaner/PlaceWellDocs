@@ -174,10 +174,17 @@ Note: Android automated submit currently has a Play Console permission issue; th
 
 ### Server deploy
 
-Run the version-controlled deploy script (uses absolute paths, so it works from any directory):
+Run the version-controlled deploy script (workspace paths resolve relative to
+the script, so it works from any directory; use `-WorkspaceRoot` to override):
 
 ```powershell
 C:\PlaceWell\Docs\scripts\deploy.ps1
+```
+
+On macOS, with PowerShell 7 and SSH/SCP/tar available:
+
+```bash
+pwsh -NoProfile -File /Users/hussain/PlaceWell/Docs/scripts/deploy.ps1
 ```
 
 `deploy.ps1` packages `PlaceWellUI`, `PlaceWellPdfGenerator`, and `PlaceWellQRService`, uploads archives to `root@45.56.71.137` with `scp`, extracts under `/opt/placewell-ui` and `/opt/placewell-service`, and restarts `placewell-ui` plus `placewell.service`. It does NOT deploy the mobile app (that goes through EAS build/submit).

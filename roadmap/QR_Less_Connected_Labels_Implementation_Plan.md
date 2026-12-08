@@ -2,6 +2,35 @@
 
 Date: 2026-11-11
 
+Last source reconciliation: 2026-11-27
+
+## Current implementation snapshot
+
+The QR-free pivot is implemented, not a proposal: current Shopify templates
+select `plain`, customers have no mode selector, and the labels carry no
+individual QR. The separate Order QR remains functional. Named labels and
+writable blanks retain issued IDs/metadata; app source imports blanks as
+editable `Blank1` through `BlankN` records and preserves saved IDs on re-import.
+Everyday retrieval is Home/Search; printed-text recognition is not implemented.
+
+Single-line Shopify production now requires explicit operator confirmation,
+preserves positions and blank sheets, and caps physical labels at 498. Spice
+quantity uses physical sheets (versions 5/7); storage version 6 uses twelve-label
+packs. Multi-line production, automatic retry/reprint, order history, and an
+automatic Order QR resend flow remain deferred.
+
+Round Plain blanks render completely unprinted following the November 25
+generator change; Rectangle/Square Plain writing treatment is unchanged.
+Storage-pack backend rollout is recorded on November 25. Storage product
+activation and publication of review theme `167737229398` remain pending.
+Theme `167591018582` was previously recorded as published on November 12.
+
+This snapshot is code-verified, not a fresh deployment check. The stages below
+retain their original approval/rollout history; statements such as "app alignment
+pending" or "review-only" describe those stages, not the current source.
+App blank-import changes postdate the September 1.2.0 release, so installed
+store-binary inclusion still needs verification.
+
 Status: Service, PDF, operator UI/compiler, and Shopify parser deployed to Linode
 on 2026-11-11. Shopify theme `167591018582` was published on 2026-11-12,
 including the approved smart-label copy and weatherproof messaging.
@@ -126,11 +155,11 @@ review behavior were verified without allocating a test order.
 
 ## 1. Product and architecture foundation
 
-Offer one customer-facing product: physical labels without individual printed
+Implemented foundation: one customer-facing product, physical labels without individual printed
 QR codes, with optional PlaceWell app use included through an Order QR.
 
-The initial implementation should combine the existing QR-free Standard print
-profiles with the existing connected order registration and bulk-import flow.
+The implementation combines the existing QR-free Standard print profiles with
+connected order registration and bulk import using explicit `plain` mode.
 Do not equate QR-free printing with absence of a digital record.
 
 Recommended architecture:

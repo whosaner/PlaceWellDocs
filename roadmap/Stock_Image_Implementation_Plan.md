@@ -339,11 +339,13 @@ draws the name at render time as a native `<Text>` node. Nothing is baked (D15).
 
 | SKU | centerX | centerY | width | height |
 |---|---:|---:|---:|---:|
-| `round-1.5` | 0.50065 | 0.51232 | 0.38421 | 0.08957 |
-| `square-1.75` | 0.55184 | 0.56289 | 0.39662 | 0.12612 |
-| `rect-portrait` | 0.50781 | 0.54412 | **0.52114** | 0.13383 |
+| `round-1.5` | 0.50065 | 0.58153 | 0.32699 | 0.15745 |
+| `square-1.75` | 0.55184 | 0.63976 | 0.42916 | 0.22851 |
+| `rect-portrait` | 0.50944 | 0.61102 | **0.55130** | 0.29761 |
 
-These values are the original sidecar geometry transformed onto each alpha-content crop.
+These are the deployed QR-free revision-3 manifest values, transformed
+onto each alpha-content crop. Clients retaining a revision-2 manifest use its
+original above-QR geometry until refresh.
 They are deliberately different from the 1254² authoring values. All three retain
 `rotationDegrees: 0`, `maximumLines: 2`, `textAlign: center`, and
 `textTransform: uppercase`.
@@ -487,53 +489,57 @@ about image bytes, and geometry for stock art is never needed without stock art.
 #### 4.7.5 Delivered assets and validation *(implemented in rev 5)*
 
 `PlaceWellApp` commit `745581d` replaces the three legacy placeholders with this set;
-`78f5150` adds the shared deterministic overlay, generated glyph metrics, QR bounds, and
-exact surface-size contract:
+`78f5150` added the shared deterministic overlay, generated glyph metrics, QR bounds,
+and exact surface-size contract. The approved QR-free source update replaces
+category QR bounds with full `labelPatch` bounds:
 
 | Key | Axis | Delivered pixels | PNG |
 |---|---|---:|---:|
-| `round-1.5` | SKU | 740 × 1080 | 697 KB |
-| `square-1.75` | SKU | 743 × 1044 | 832 KB |
-| `rect-portrait` | SKU | 385 × 937 | 468 KB |
-| `storage-box` | category | 800 × 760 | 975 KB |
-| `generic-container` | category | 800 × 685 | 451 KB |
+| `round-1.5` | SKU | 740 × 1080 | 677 KiB |
+| `square-1.75` | SKU | 743 × 1044 | 813 KiB |
+| `rect-portrait` | SKU | 385 × 937 | 449 KiB |
+| `storage-box` | category | 800 × 760 | 962 KiB |
+| `generic-container` (Tote) | category | 800 × 685 | 440 KiB |
 
-Total: **3.34 MB for five assets**, down from **4.18 MB for three** legacy assets.
+Total: approximately **3.26 MiB for five QR-free assets**.
 
 The deterministic build script is `PlaceWellApp\scripts\build-fallback-artwork.py`. It:
 
 1. crops each 1254² authoring canvas to its alpha content box;
 2. contain-fits it into 800 × 1080 physical pixels without upscaling;
 3. renormalises the label geometry onto that crop;
-4. measures the category assets' clear text area above their baked-in QR;
+4. measures each QR-free category patch and centers an inset text box on it,
+   retaining its measured rotation;
 5. computes elliptical `safeWidth`; and
 6. writes PNGs plus `assets/fallback/geometry.json`.
 
-The current script is crop/scale-idempotent when re-run against its own output. A
 **Release-reproducible byte-for-byte output is now enforced** by `PlaceWellApp` commit
 `1da8016`. The five source PNGs and three jar configs live under `artwork-sources/`;
 `provenance.json` pins Python, Pillow, NumPy, the font package, and every input SHA-256.
 `npm run artwork:check` performs an isolated rebuild and requires every committed PNG,
-geometry record, and glyph-metrics artifact to be byte-identical. The app suite now contains
-**326 tests across 25 suites**, including focused coverage for asset identity, dimensions,
-key resolution, ellipse/QR containment, geometry positioning, glyph sanitization and
+geometry record, and glyph-metrics artifact to be byte-identical. Existing artwork
+suites include focused coverage for asset identity, dimensions,
+key resolution, ellipse/full-patch containment and centering, geometry positioning, glyph sanitization and
 metrics, whole-word wrapping, ellipsis, clipping, legibility suppression, and contain-fit.
 It does not execute the external release build pipeline.
 
 **Why PNG:** these files are the final offline rung; a decode failure has no lower fallback.
-PNG costs 3.34 MB but is universal. WebP q95 would be much smaller, but remains reserved for
+PNG costs about 3.26 MiB but is universal. WebP q95 would be much smaller, but remains reserved for
 downloaded stock art until iOS decode is proven.
 
 **Sizing:** D26 is implemented: full/wizard = 240 pt, tile = 120 pt, and mini = 52 pt.
 `LabelRecallScreen` uses full artwork, and `CategoryPlaceholder` no longer adds vertical
 padding that could crop the 240 pt fallback on a narrow device.
 
-**The baked-in sample QR is retained** as decorative realism on the 78 masters and all five
-bundled fallbacks. It is never presented as scannable. The category text boxes deliberately
-stop above it; the round sticker uses its inscribed `safeWidth`. The ellipse constraint is
-already generated and regression-tested. Phase 1 must also emit category `qrBounds` into
-`geometry.json`; only then can QR non-intersection become a stable release assertion rather
-than a one-time visual measurement.
+**The approved artwork is QR-free** across all 90 masters and all five
+bundled fallbacks. The round sticker's former divider is removed too. Names are
+centered on the whole sticker, and the round text box remains inside its ellipse.
+Category `labelPatch` bounds support rotated text-box containment checks; the
+builder no longer requires a QR to measure the patch. An ellipsis-only result
+is suppressed on an illegibly small surface. Stock revision 3 is now deployed
+and verified on Firebase and Linode after explicit production approval.
+All 90 previous immutable WebPs remain available. The five bundled updates
+still require an app release; no app build or release was performed.
 
 ---
 
@@ -639,7 +645,7 @@ Numbered, individually testable. Test suites in §11 reference these IDs.
 | **BC-56** | The bundled registry contains exactly five drawable keys: 3 SKU keys and 2 category keys. Unknown category → `generic-container`; unknown/missing jar SKU → `round-1.5`. |
 | **BC-57** | Every bundled file is PNG, lies within 800 × 1080, and is never stretched or upscaled by the build. The release pipeline pins source checksums, jar configs, Python, Pillow and NumPy versions; only that pinned pipeline must reproduce byte-identical files and geometry. |
 | **BC-58** | Full/wizard fallback art contain-fits 240 pt, tile 120 pt, and mini 52 pt. Wide category art fits by width, tall jar art by height; no wrapper clips an oversized fallback. |
-| **BC-59** | Category geometry includes explicit `qrBounds`. The label rectangle and QR exclusion rectangle have an empty intersection for both category assets. |
+| **BC-59** | QR-free category geometry includes explicit `labelPatch` bounds. The name box is centered on that patch, retains its measured rotation, and remains contained after rotation for both category assets. |
 | **BC-65** | A saved photo URI is persisted only after an atomic copy into app-owned photo storage. Startup builds a synchronous availability index; missing/unreadable paths are treated as null before precedence selection. |
 | **BC-66** | `onError` before a photo's first `onLoad` marks it unusable for the session and resolves stock/fallback from reserved space. An error after `onLoad` keeps the current boundary latched and invalidates the photo for the next boundary. |
 | **BC-67** | `artworkMode` defaults to `auto`. `fallback` bypasses remote stock art without clearing or rewriting `imageKey`, `labelSku`, or `printedLabelName`; saving this setting is a re-resolve boundary. |

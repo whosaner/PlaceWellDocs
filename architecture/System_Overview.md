@@ -1,6 +1,9 @@
 # PlaceWell System Overview
 
-PlaceWell is a five-project ecosystem that turns printed QR labels into a local-first home organization product. The mobile app is the customer-facing experience, the QR service is the trust and lookup layer, the operator UI creates orders, the PDF generator renders production-ready sheets, and the admin tool keeps shared configuration aligned across projects.
+Last source refresh: 2026-11-28. Deployment statements describe recorded rollouts,
+not a fresh production check.
+
+PlaceWell combines QR-free physical labels with optional local-first home organization. One Order QR imports the purchased labels into the app; Home/Search provides everyday retrieval. The QR service still registers stable identities for every named label and writable blank. Individual QR layouts and scan routes remain internal/legacy compatibility paths, not a customer purchase choice. The operator UI creates orders, the PDF generator renders production-ready sheets and the Order QR manifest, and the admin tool manages shared configuration.
 
 ## Ecosystem at a glance
 
@@ -36,10 +39,31 @@ PlaceWellQRService returns QR URLs to PlaceWellUI
 PlaceWellPdfGenerator
   | renders label sheet PDF + manifest PDF
   v
-Printed PlaceWell labels and order QR
+QR-free Plain labels + separate manifest Order QR
 ```
 
-## End-to-end scan and recall flow
+## Current Order QR import and retrieval flow
+
+```text
+QR-free labels applied to containers (app optional)
+  |
+Separate Order QR supplied with the order
+  -> app scanner / native-camera link
+  -> QRService order lookup
+  -> Bulk Import: named labels + writable blanks (Blank1 ... BlankN)
+  -> local records, user photos, rooms/zones, notes, spice freshness
+  -> subsequent retrieval through Home / Search
+```
+
+The Order QR itself is never imported as an inventory label. Existing local
+IDs are skipped on re-import, preserving edits and archived status. Re-import
+on a fresh installation restores issued metadata, not personal data. There
+is no printed-text recognition or scan-to-recall on a QR-free physical label.
+
+## Retained individual QR scan flow
+
+The following flow applies to legacy/QR-mode labels and internal issued URLs,
+not to the current customer-facing Plain labels.
 
 ```text
 Physical PlaceWell label
@@ -75,7 +99,7 @@ decision, see
 ## Project-to-project relationships
 
 ### 1. PlaceWellApp -> PlaceWellQRService -> Firestore
-- The app treats the QR as the gateway into the product.
+- The Order QR is the gateway into optional app setup for current Plain labels.
 - It performs **offline HMAC verification first** so counterfeit or malformed labels can be rejected immediately.
 - When online, it can call the QR service to fetch label metadata such as label name, category, and physical SKU.
 - The QR service reads and writes allocation data in Firestore; the app itself remains local-first for user-managed inventory data in v1.
@@ -122,23 +146,46 @@ decision, see
   failures restore any prior pair.
 - Shopify product pages call one public, route-scoped PlaceWellUI preview
   endpoint only when the customer clicks **Preview My Labels**. The endpoint
-  parses the same version-4 `_pw_configuration` used by the cart, validates all
+  parses the same versioned `_pw_configuration` used by the cart, validates all
   names through the production renderer, and returns a no-store JSON response
   containing a watermarked PNG plus an actual-size PDF. QR previews use an
   invalid production-shaped sample QR and never allocate QR identities or
   access Firestore; Plain previews contain no QR.
-- The Shopify importer remains review-only. Its shared parser accepts
+- Shopify review remains non-mutating, but one supported configured line item
+  can now enter production through explicit Confirm & Generate PDFs approval.
+  Production preserves names, casing, styles, positions, blank sheets, and mode.
+  Version-5/7 spice quantities buy physical sheets; version-6 storage quantities
+  buy twelve-label packs. Quantities must be whole multiples of configured
+  units, avoiding double multiplication. The single batch caps physical labels
+  at 498. A persistent job record blocks duplicate registration and retains the
+  issued order before rendering; automatic retry/reprint and multi-line
+  production are not enabled.
+- The shared parser accepts versions 2 through 7 and
   `plain`/`qr`, defaults missing modes to Plain with a review warning, and maps
   explicit `standard` to `plain` and `smart` to `qr`. Mixed modes are rejected
   after normalization. Preview rendering maps back to internal layout names;
-  the reviewed-import-to-production handoff is not enabled.
-- The Shopify theme now defaults all three product templates to Plain
+  reviewing or previewing never allocates identities.
+- All four label product templates (three spice formats plus storage catalog)
+  select Plain
   and emits explicit `plain`/`qr` values for previews and cart configurations.
   The mode is merchant-only. Compatible older saved modes retain their
   meaning; mismatched or unidentified cart layouts are blocked rather than
-  silently converted. It is pushed to unpublished QA theme `167591018582`.
-  Live-theme publication, Admin-copy review, and replacement product media
-  remain outstanding.
+  silently converted. Rollout notes record publication of theme `167591018582`
+  on 2026-11-12. Storage remains a draft product under separate unpublished
+  review theme `167737229398`; later review-theme changes are not live.
+  Physical/cart acceptance and product photography remain separate gates.
+- Homepage source now replaces the fixed formats area with configurable
+  `label_card` blocks in `placewell-approved-home`. Images, headings, captions,
+  destinations, and order are merchant-managed; no per-SKU homepage layout is
+  required. Native horizontal scrolling is progressively enhanced with arrows
+  and configurable automatic rotation (five-second default), with Pause/Play,
+  interaction/offscreen/hidden-tab/editor pauses, and reduced-motion support.
+  Three cards show on desktop, two on tablet, and one with a mobile peek. Initial
+  cards use real QR-free photos from `PlaceWell/Images`; image-picker selections
+  take precedence, and new blocks do not default to another product's photo.
+  This November 28
+  change is local only: no upload or publication has occurred. Storage's initial
+  card is informational until a published destination is configured.
 - The authenticated SKU Template Compiler separately accepts one official
   SheetLabels PDF, keeps it in a short-lived single-process workspace, and
   calls only the public PdfGenerator compiler facade. PdfGenerator owns
@@ -169,7 +216,10 @@ decision, see
 - `order_builder.build_item_skeletons` resolves the key **server-side by display name** (case- and whitespace-insensitive). Operators never type it, so a typo cannot produce a label with unreachable art. An unknown name resolves to `None`, which falls back to the generic per-SKU jar.
 - The key flows: `spice.csv` -> `order_builder` -> `qr_client` -> `allocate` -> Firestore `qr_codes.image_key` -> `lookup` / `order` responses -> app.
 - Blanks and Order QRs never carry a key.
-- Missing/null `image_key` is backward-compatible and resolves the bundled fallback. No production backfill is required because there are no customer labels; development labels may be recreated.
+- Missing/null `image_key` is backward-compatible and resolves the bundled
+  fallback. This does not establish current customer-label volume; assess any
+  production backfill against actual issued records rather than older development
+  assumptions.
 - One deterministic stock release is published byte-identically to Firebase
   Hosting and `/opt/placewell-stock/releases/<manifest-sha256>`. The app follows
   the manifest's Firebase `baseUrl`; UI/QR server consumers ignore `baseUrl`,
@@ -193,7 +243,8 @@ https://placewell.app/s/{LABELID}-{SIGNATURE}?n={name}
 | `?n={name}` | Optional pre-printed label name hint |
 
 ### Deep-link strategy
-- **Primary scan route:** all printed labels use the same `/s/` URL format.
+- **Issued scan route:** signed Order QR records and retained individual QR
+  links use `/s/`; current Plain physical labels have no individual printed URL.
 - **Installed app:** iOS Universal Links and Android App Links route PlaceWell URLs into the mobile app when available.
 - **Offline trust check:** when the app receives the original signed HTTPS URL,
   it verifies the HMAC-derived signature locally before it trusts the scan.
@@ -224,15 +275,17 @@ requests missing it default to `plain`. Invalid values are rejected.
 
 Matching deployed UI/PDF integration now connects both operator modes and sends
 the selected mode explicitly. Deploy matching versions together, not this
-service in isolation. The app's current exclusion of blanks from bulk import
-is unchanged.
+service in isolation. App source dated 2026-11-12 includes blanks in bulk import,
+using stable issued IDs and deterministic app-only `BlankN` names. Verify the
+installed app version separately; this is newer than the September release.
 
 ### Connected Plain / QR PDF contract (deployed 2026-11-11)
 
 PdfGenerator now accepts explicit `label_mode: plain | qr` orders.
 Plain selects the existing Standard print profile: named labels have no
-individual QR or separator underline, and writable blanks retain their writing
-treatment. QR selects the existing Smart print profile. Both require exactly
+individual QR or separator underline. Round Plain blanks render nothing as of
+2026-11-25; Rectangle/Square Plain blanks retain their writing treatment.
+QR selects the existing Smart print profile. Both require exactly
 one allocated, non-blank Order QR with an HTTPS URL; it renders on the manifest
 only. Internally allocated item URLs may accompany Plain items but are never
 printed on the physical labels.
@@ -248,7 +301,8 @@ preserved for other callers. PlaceWellUI operator forms now default to Plain
 and explicitly pass `plain`/`qr` to allocation and PDF generation. The Shopify
 parser normalizes to those same values, while compiler schemas and preview
 rendering retain internal layout names. The server components are deployed;
-the Shopify theme is available only in the unpublished QA preview.
+the spice theme publication is recorded on 2026-11-12, while the separate storage
+review theme remains unpublished.
 
 ### `qr_codes` collection
 
@@ -293,7 +347,8 @@ the Shopify theme is available only in the unpublished QA preview.
 ## Key design decisions
 
 1. **Local-first mobile inventory:** user-managed inventory data lives in the app so setup and recall remain useful even without a backend session.
-2. **Physical label as gatekeeper:** valid printed labels are the entry point to creating or recalling a PlaceWell record.
+2. **Order connectivity independent of printing:** current labels are QR-free;
+   the Order QR imports issued records, and Home/Search retrieves them.
 3. **Short signed QR URLs:** QR codes stay compact enough for physical labels while still carrying an authenticity signal.
 4. **Offline validation, online enrichment:** the app can reject bad codes immediately and only depends on the network for richer metadata.
 5. **Separate order and label records:** Firestore stores per-label allocation in `qr_codes` and higher-level batch/order facts in `orders`.

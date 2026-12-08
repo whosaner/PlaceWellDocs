@@ -150,6 +150,25 @@ service users must retain read/traverse access to this path; do not hide
 
 ## Deployment update quick reference
 
+### Coordinated UI/PDF/QR deployment
+
+Use the version-controlled deployer rather than copying coupled generator/UI
+files independently. Windows PowerShell invocation remains supported; on macOS
+with PowerShell 7:
+
+```bash
+pwsh -NoProfile -File /Users/hussain/PlaceWell/Docs/scripts/deploy.ps1
+```
+
+Workspace paths resolve relative to the script; `-WorkspaceRoot` overrides the
+root. The script backs up code under `/opt/placewell-ui/backups/deploy-*`,
+uploads UI/PDF/QR source, checks dependencies, restarts services, and checks
+health. It does not publish Shopify, build the mobile app, or deploy stock
+artwork unless explicitly requested with `-DeployStockImages`.
+
+The November 30, 2026 macOS rollout and verified original-backup locations are
+recorded in [UI Deployment](UI_Deployment.md#november-30-2026-coordinated-deployment-from-macos).
+
 ### Update QR Service code
 
 ```bash

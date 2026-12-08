@@ -15,7 +15,7 @@ param(
     [string]$StockMastersRoot = $(if ($env:PLACEWELL_STOCK_MASTERS) {
         $env:PLACEWELL_STOCK_MASTERS
     } else {
-        'C:\PlaceWell\PlaceWell-StockImageMasters'
+        Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'PlaceWell-StockImageMasters'
     }),
 
     [switch]$ValidateOnly
@@ -23,6 +23,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+$curlCommand = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
+if ($env:OS -ne 'Windows_NT') {
+    $env:COPYFILE_DISABLE = '1'
+}
 
 $remoteRoot = '/opt/placewell-stock'
 $releaseIdPattern = '^[0-9a-f]{64}$'
@@ -424,7 +428,9 @@ function Invoke-CurlDownload {
         [Parameter(Mandatory)]
         [string]$OutputPath,
 
-        [string]$HeaderPath
+        [string]$HeaderPath,
+
+        [switch]$WaitForAvailability
     )
 
     Invoke-Native $Description {
@@ -434,15 +440,22 @@ function Invoke-CurlDownload {
             '--show-error',
             '--location',
             '--retry',
-            '3',
+            $(if ($WaitForAvailability) { '12' } else { '3' }),
             '--output',
             $OutputPath
         )
+        if ($WaitForAvailability) {
+            $arguments += @(
+                '--retry-all-errors',
+                '--retry-delay', '5',
+                '--retry-max-time', '60'
+            )
+        }
         if ($HeaderPath) {
             $arguments += @('--dump-header', $HeaderPath)
         }
         $arguments += $Url
-        & curl.exe @arguments
+        & $curlCommand @arguments
     }
 }
 
@@ -503,7 +516,9 @@ function Test-FirebaseRelease {
         [string]$CacheBust,
 
         [Parameter(Mandatory)]
-        [string]$HostingOrigin
+        [string]$HostingOrigin,
+
+        [switch]$WaitForAvailability
     )
 
     New-Item -ItemType Directory -Path $VerificationRoot -Force | Out-Null
@@ -516,7 +531,8 @@ function Test-FirebaseRelease {
         -Description 'Downloading the live Firebase manifest' `
         -Url $manifestUrl `
         -OutputPath $manifestDownload `
-        -HeaderPath $manifestHeaders
+        -HeaderPath $manifestHeaders `
+        -WaitForAvailability:$WaitForAvailability
 
     $liveDigest = Get-LowercaseFileSha256 -Path $manifestDownload
     if ($liveDigest -cne $Facts.ManifestDigest) {
@@ -713,7 +729,7 @@ print(json.dumps({
 
 $stockMastersRoot = [System.IO.Path]::GetFullPath($StockMastersRoot)
 $prepareScript = Join-Path $stockMastersRoot 'prepare_release.ps1'
-$packageRoot = Join-Path $stockMastersRoot 'hosting\stock-images'
+$packageRoot = Join-Path $stockMastersRoot 'hosting/stock-images'
 $firebaseConfig = Join-Path $stockMastersRoot 'firebase.json'
 
 if (-not (Test-Path -LiteralPath $prepareScript -PathType Leaf)) {
@@ -771,12 +787,12 @@ if ($ValidateOnly) {
     return
 }
 
-foreach ($command in @('tar', 'scp', 'ssh', 'curl.exe', 'firebase')) {
+foreach ($command in @('tar', 'scp', 'ssh', $curlCommand, 'firebase')) {
     Assert-Command -Name $command
 }
 
 $token = [Guid]::NewGuid().ToString('N')
-$workRoot = Join-Path $env:TEMP "placewell-stock-deploy-$token"
+$workRoot = Join-Path ([System.IO.Path]::GetTempPath()) "placewell-stock-deploy-$token"
 $archivePath = Join-Path $workRoot "$($facts.ReleaseId).tar.gz"
 $firebaseVerificationRoot = Join-Path $workRoot 'firebase-verification'
 $firebasePreviewOutput = Join-Path $workRoot 'firebase-preview.json'
@@ -903,7 +919,8 @@ $serviceReadVerifier
         -PackageRoot $packageRoot `
         -VerificationRoot $firebaseVerificationRoot `
         -CacheBust $token `
-        -HostingOrigin $firebasePreviewUrl
+        -HostingOrigin $firebasePreviewUrl `
+        -WaitForAvailability
 
     $verifyFinalLinodeRelease = @"
 set -euo pipefail

@@ -1,5 +1,16 @@
 # Scan-to-Recall
 
+## Current product applicability (source refresh 2026-11-27)
+
+Current customer labels have no individual printed QR. Optional app setup
+uses the separate Order QR; saved spice records and their freshness/refill
+experience are opened through Home/Search. Individual scan-to-recall remains
+available for legacy/QR-mode labels only. The specification below retains its
+original design context; its scan wording is not the current QR-free customer
+journey. Current implementation is summarized in
+`PlaceWellApp/docs/overview/App_Overview.md` and
+`Docs/context/PLACEWELL_CONTEXT.md`.
+
 ## Section 1: Spec
 
 **Status:** Implementation-ready, with 4 open decisions flagged in §3.

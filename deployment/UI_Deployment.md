@@ -5,6 +5,107 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 8, 2026 shared font fitting rollout
+
+The approved correction measures visible horizontal glyph bounds for all
+five styles across Round, Rectangle, Square, canonical Storage, and shared
+product previews. Fitting, whole-word wrapping, and centering now use the same
+ink bounds at ReportLab's actual unkerned advances, including signed tracking.
+Square "Editorial Serif" wraps onto two lines at its existing calibrated size;
+there is no font-specific reduction or change to font files, colors, weights,
+frames, vertical centering, or QR geometry.
+
+The coordinated runtime change consists of these generator files:
+
+- `placewell_generator/renderer/text_layout.py`
+- `placewell_generator/renderer/cell.py`
+- `placewell_generator/sku/compiler.py`
+
+Local Python 3.9 validation: 101 generator tests (100 passed, one optional
+fixture skipped), all 79 UI tests, 40 preview combinations (four SKUs, five
+styles, Plain/QR), and 120 revised sampler label areas matched against local
+production entry points at 144 DPI. The four `_v2.pdf` samplers under
+`Generated Labels` are local-review outputs; originals are preserved.
+
+With explicit owner approval, these three files were deployed together on
+December 8 at 23:24 UTC. Before installation, all 110 UI/generator/QR-service
+runtime source/data/font/schema files matched the expected baseline; only the
+three typography files differed from the new local source.
+
+The previous files and checksum manifest are retained under:
+
+```text
+/opt/placewell-ui/backups/font-visible-bounds-20261208T232417Z/
+```
+
+The guarded rollout compiled/imported the new code with
+`/opt/placewell-ui/venv` (Python 3.9), restarted only `placewell-ui`, and
+verified internal/public health and the operator portal. All 110 runtime
+files now match local SHA-256 hashes. All 40 public previews passed (four SKUs,
+five fonts, Plain/QR, valid PNG/PDF and Shopify CORS). All 120 revised sampler
+label areas are pixel-identical at 144 DPI to in-memory production rendering
+on the server. Thus `_v2.pdf` review samplers now match live label rendering.
+
+Both services are active with zero automatic restarts. The QR service PID
+remained `1395170`; no dependencies, environment, QR allocations, customer
+order outputs, Shopify theme/product publication, or mobile binaries changed.
+Existing order PDFs remain unchanged. Physical print acceptance is still
+required; this server-side correction does not require a mobile rebuild.
+
+## November 30, 2026 coordinated deployment from macOS
+
+The owner-authorized `Docs/scripts/deploy.ps1` deployment completed on Linode
+at approximately 18:09 CST (December 1, 00:09 UTC). It installed the local
+operator UI/catalog, PDF generator, and QR Service source and restarted
+`placewell-ui` and `placewell.service`. Both services are active with zero
+automatic restarts; internal health, public HTTPS health, and `/ui` responded.
+
+The deployer now resolves the workspace from its own location (or
+`-WorkspaceRoot`), uses unique cross-platform temporary staging, checks archive
+creation, excludes Python caches/macOS metadata, backs up deployed code, checks
+production Origin settings before extraction, and preserves installed
+dependencies when manifests are unchanged and `pip check` succeeds. PowerShell
+7 plus SSH/SCP/tar are required on macOS. Cleanup uses forced removal of only
+the invocation's staging directory so hidden template files cannot cause an
+interactive prompt. The separate opt-in stock-artwork pipeline was not run.
+
+Python 3.9 preflight found evaluated union annotations in the new typography
+helpers. Postponed annotations were added in `renderer/cell.py` and
+`renderer/text_layout.py`; no rendering behavior changed. Three Windows-only
+test globs were made portable.
+
+Verification:
+
+- Generator: 100 tests run, 99 passed and one skipped, on Python 3.9.
+- Operator UI: all 78 tests passed on Python 3.9.
+- All 113 deployed app/catalog/generator/font/schema/requirements files checked
+  matched their local SHA-256 hashes.
+- All 20 public Blue Round/Rectangle previews passed: five fonts, both
+  Plain/QR modes, valid PNG/PDF responses, and expected Shopify CORS.
+- Deployed production rendering generated manifests and label PDFs for Round,
+  Rectangle, Square, and canonical Storage in both modes, including writable
+  blanks. Smoke PDFs used temporary directories only; no QR identities were
+  allocated and no customer order outputs were written.
+
+The **original pre-deployment code** is retained in:
+
+```text
+/opt/placewell-ui/backups/deploy-20261201T000858Z-1352860/ui-pdf.tar.gz
+/opt/placewell-ui/backups/deploy-20261201T000858Z-1352860/qr.tar.gz
+```
+
+The first invocation deployed successfully but exited during local hidden-file
+cleanup. After correcting cleanup, a second complete invocation succeeded;
+its additional backup is
+`/opt/placewell-ui/backups/deploy-20261201T000935Z-1353071/`.
+Backups contain code/data/manifests, not virtualenv snapshots; dependency
+rollback requires restoring the corresponding requirements.
+
+This deployment includes current font sizing/centering, color-matched frames,
+and 30/20-name spice presets. Shopify theme/carousel, mobile binaries, stock
+artwork, production environment files, and existing order PDFs were not changed.
+Physical printing and real customer-order acceptance remain separate checks.
+
 ## November 25, 2026 scoped UI/PDF rollout
 
 With explicit approval, the UI version-6 storage-pack parser and matching

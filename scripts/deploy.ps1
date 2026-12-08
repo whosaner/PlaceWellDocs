@@ -2,7 +2,7 @@
 # Location: C:\PlaceWell\Docs\scripts\deploy.ps1 (version-controlled in PlaceWellDocs)
 # Usage:    C:\PlaceWell\Docs\scripts\deploy.ps1
 #           C:\PlaceWell\Docs\scripts\deploy.ps1 -DeployStockImages
-#           (uses absolute C:\PlaceWell\... paths, so it runs from any working directory)
+#           (resolves the workspace relative to this script on Windows/macOS/Linux)
 # Deploys UI + PDF Generator + QR Service to the Linode server and restarts services.
 # Pass -DeployStockImages to run the paired Firebase/Linode stock-artwork deployment
 # after the normal server deployment. The default behavior is unchanged.
@@ -10,11 +10,20 @@
 
 [CmdletBinding()]
 param(
-    [switch]$DeployStockImages
+    [switch]$DeployStockImages,
+    [string]$WorkspaceRoot = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 )
 
 $ErrorActionPreference = "Stop"
+if ($IsMacOS) {
+    $env:COPYFILE_DISABLE = "1"
+}
 $SERVER = "root@45.56.71.137"
+$uiRoot = Join-Path $WorkspaceRoot "PlaceWellUI"
+$pdfRoot = Join-Path $WorkspaceRoot "PlaceWellPdfGenerator"
+$qrRoot = Join-Path $WorkspaceRoot "PlaceWellQRService"
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("placewell-deploy-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $tempRoot | Out-Null
 
 function Invoke-Native {
     param(
@@ -33,36 +42,34 @@ function Invoke-Native {
 Write-Host "=== PlaceWell Deploy ===" -ForegroundColor Cyan
 
 # ── Stage UI + PDF Generator ──────────────────────────────────────────────────
-$uiStaging = "$env:TEMP\placewell-ui-staging"
-$uiTar = "$env:TEMP\placewell-ui.tar.gz"
-Remove-Item $uiStaging -Recurse -ErrorAction SilentlyContinue
+$uiStaging = Join-Path $tempRoot "ui"
+$uiTar = Join-Path $tempRoot "placewell-ui.tar.gz"
 New-Item -ItemType Directory -Path $uiStaging | Out-Null
 
-Copy-Item -Recurse "C:\PlaceWell\PlaceWellUI\app" "$uiStaging\app"
-Copy-Item -Recurse "C:\PlaceWell\PlaceWellUI\data" "$uiStaging\data"
-Copy-Item "C:\PlaceWell\PlaceWellUI\requirements.txt" "$uiStaging\requirements.txt"
-Copy-Item "C:\PlaceWell\PlaceWellUI\.env.example" "$uiStaging\.env.example"
-Copy-Item "C:\PlaceWell\PlaceWellUI\README.md" "$uiStaging\README.md"
-Copy-Item -Recurse "C:\PlaceWell\PlaceWellPdfGenerator\placewell_generator" "$uiStaging\placewell_generator"
-Copy-Item "C:\PlaceWell\PlaceWellPdfGenerator\requirements.txt" "$uiStaging\pdf_requirements.txt"
+Copy-Item -Recurse (Join-Path $uiRoot "app") (Join-Path $uiStaging "app")
+Copy-Item -Recurse (Join-Path $uiRoot "data") (Join-Path $uiStaging "data")
+Copy-Item (Join-Path $uiRoot "requirements.txt") (Join-Path $uiStaging "requirements.txt")
+Copy-Item (Join-Path $uiRoot ".env.example") (Join-Path $uiStaging ".env.example")
+Copy-Item (Join-Path $uiRoot "README.md") (Join-Path $uiStaging "README.md")
+Copy-Item -Recurse (Join-Path $pdfRoot "placewell_generator") (Join-Path $uiStaging "placewell_generator")
+Copy-Item (Join-Path $pdfRoot "requirements.txt") (Join-Path $uiStaging "pdf_requirements.txt")
 Get-ChildItem -Path $uiStaging -Directory -Recurse -Filter "__pycache__" | Remove-Item -Recurse -Force
+Get-ChildItem -Path $uiStaging -Recurse -Force -Filter ".DS_Store" | Remove-Item -Force
 
-Remove-Item $uiTar -ErrorAction SilentlyContinue
-tar -czf $uiTar -C $uiStaging .
+Invoke-Native "UI archive creation" { tar -czf $uiTar -C $uiStaging . }
 Write-Host "UI packed $(((Get-Item $uiTar).Length / 1KB).ToString('0'))KB" -ForegroundColor Yellow
 
 # ── Stage QR Service ──────────────────────────────────────────────────────────
-$qrStaging = "$env:TEMP\placewell-qr-staging"
-$qrTar = "$env:TEMP\placewell-qr.tar.gz"
-Remove-Item $qrStaging -Recurse -ErrorAction SilentlyContinue
+$qrStaging = Join-Path $tempRoot "qr"
+$qrTar = Join-Path $tempRoot "placewell-qr.tar.gz"
 New-Item -ItemType Directory -Path $qrStaging | Out-Null
 
-Copy-Item -Recurse "C:\PlaceWell\PlaceWellQRService\app" "$qrStaging\app"
-Copy-Item "C:\PlaceWell\PlaceWellQRService\requirements.txt" "$qrStaging\requirements.txt"
+Copy-Item -Recurse (Join-Path $qrRoot "app") (Join-Path $qrStaging "app")
+Copy-Item (Join-Path $qrRoot "requirements.txt") (Join-Path $qrStaging "requirements.txt")
 Get-ChildItem -Path $qrStaging -Directory -Recurse -Filter "__pycache__" | Remove-Item -Recurse -Force
+Get-ChildItem -Path $qrStaging -Recurse -Force -Filter ".DS_Store" | Remove-Item -Force
 
-Remove-Item $qrTar -ErrorAction SilentlyContinue
-tar -czf $qrTar -C $qrStaging .
+Invoke-Native "QR archive creation" { tar -czf $qrTar -C $qrStaging . }
 Write-Host "QR packed $(((Get-Item $qrTar).Length / 1KB).ToString('0'))KB" -ForegroundColor Yellow
 
 # ── Upload both ───────────────────────────────────────────────────────────────
@@ -105,13 +112,18 @@ QR_PYTHON="$(find_python \
 echo "[1/5] Verifying and extracting release archives"
 tar -tzf /tmp/placewell-ui.tar.gz >/dev/null
 tar -tzf /tmp/placewell-qr.tar.gz >/dev/null
-if [ -d /opt/placewell-ui/placewell_generator/skus ]; then
-    find /opt/placewell-ui/placewell_generator/skus \
-        -maxdepth 1 -type f -name '*.json' -delete
+UI_REQUIREMENTS_CHANGED=0
+QR_REQUIREMENTS_CHANGED=0
+if ! cmp -s /opt/placewell-ui/requirements.txt \
+    <(tar -xzOf /tmp/placewell-ui.tar.gz ./requirements.txt) \
+    || ! cmp -s /opt/placewell-ui/pdf_requirements.txt \
+        <(tar -xzOf /tmp/placewell-ui.tar.gz ./pdf_requirements.txt); then
+    UI_REQUIREMENTS_CHANGED=1
 fi
-tar -xzf /tmp/placewell-ui.tar.gz -C /opt/placewell-ui
-tar -xzf /tmp/placewell-qr.tar.gz -C /opt/placewell-service
-
+if ! cmp -s /opt/placewell-service/requirements.txt \
+    <(tar -xzOf /tmp/placewell-qr.tar.gz ./requirements.txt); then
+    QR_REQUIREMENTS_CHANGED=1
+fi
 if ! grep -q '^PLACEWELL_ENV=production$' /opt/placewell-ui/.env \
     || ! grep -q '^SKU_COMPILER_ALLOWED_ORIGINS=https://placewell.app$' \
         /opt/placewell-ui/.env \
@@ -120,23 +132,43 @@ if ! grep -q '^PLACEWELL_ENV=production$' /opt/placewell-ui/.env \
     echo "PlaceWellUI production Origin environment is incomplete." >&2
     exit 1
 fi
+BACKUP_DIR="/opt/placewell-ui/backups/deploy-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+install -d -m 700 "$BACKUP_DIR"
+tar -czf "$BACKUP_DIR/ui-pdf.tar.gz" -C /opt/placewell-ui \
+    app data placewell_generator requirements.txt pdf_requirements.txt README.md
+tar -czf "$BACKUP_DIR/qr.tar.gz" -C /opt/placewell-service app requirements.txt
+echo "Previous code backed up to $BACKUP_DIR"
+if [ -d /opt/placewell-ui/placewell_generator/skus ]; then
+    find /opt/placewell-ui/placewell_generator/skus \
+        -maxdepth 1 -type f -name '*.json' -delete
+fi
+tar -xzf /tmp/placewell-ui.tar.gz -C /opt/placewell-ui
+tar -xzf /tmp/placewell-qr.tar.gz -C /opt/placewell-service
 
 echo "[2/5] Installing and checking UI/PdfGenerator dependencies"
-"$UI_PYTHON" -m pip install \
-    --disable-pip-version-check \
-    --no-input \
-    --quiet \
-    -r /opt/placewell-ui/requirements.txt \
-    -r /opt/placewell-ui/pdf_requirements.txt
+if [ "$UI_REQUIREMENTS_CHANGED" -eq 1 ] || ! "$UI_PYTHON" -m pip check; then
+    "$UI_PYTHON" -m pip install \
+        --disable-pip-version-check \
+        --no-input \
+        --quiet \
+        -r /opt/placewell-ui/requirements.txt \
+        -r /opt/placewell-ui/pdf_requirements.txt
+else
+    echo "UI/PdfGenerator requirements unchanged; keeping installed dependencies."
+fi
 "$UI_PYTHON" -m pip check
 install -d -m 700 /opt/placewell-ui/runtime/sku-compiler
 
 echo "[3/5] Installing and checking QR Service dependencies"
-"$QR_PYTHON" -m pip install \
-    --disable-pip-version-check \
-    --no-input \
-    --quiet \
-    -r /opt/placewell-service/requirements.txt
+if [ "$QR_REQUIREMENTS_CHANGED" -eq 1 ] || ! "$QR_PYTHON" -m pip check; then
+    "$QR_PYTHON" -m pip install \
+        --disable-pip-version-check \
+        --no-input \
+        --quiet \
+        -r /opt/placewell-service/requirements.txt
+else
+    echo "QR Service requirements unchanged; keeping installed dependencies."
+fi
 "$QR_PYTHON" -m pip check
 
 echo "[4/5] Restarting services"
@@ -177,14 +209,11 @@ Invoke-Native "Server extraction and restart" {
 }
 
 # ── Cleanup ───────────────────────────────────────────────────────────────────
-Remove-Item $uiTar -ErrorAction SilentlyContinue
-Remove-Item $qrTar -ErrorAction SilentlyContinue
-Remove-Item $uiStaging -Recurse -ErrorAction SilentlyContinue
-Remove-Item $qrStaging -Recurse -ErrorAction SilentlyContinue
+Remove-Item $tempRoot -Recurse -Force
 
 if ($DeployStockImages) {
     Write-Host "Deploying stock artwork..." -ForegroundColor Yellow
-    & "$PSScriptRoot\deploy_stock_images.ps1" -Server $SERVER
+    & (Join-Path $PSScriptRoot "deploy_stock_images.ps1") -Server $SERVER
     if (-not $?) {
         throw "Stock artwork deployment failed."
     }

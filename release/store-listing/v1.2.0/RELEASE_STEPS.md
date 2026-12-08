@@ -3,6 +3,13 @@
 App: PlaceWell   |   Apple App ID: 6788545365   |   Bundle/Package: com.placewell.app
 Marketing version: 1.2.0   |   Apple Team: CM5N45M892
 
+This is the historical 1.2.0 runbook. Apple has closed that version train to
+new uploads; the current testing target is 1.2.1. See
+`../../Release_Validation_Checklist.md` for current build and submission IDs.
+Before future builds, verify the live/accepted Apple version and choose a
+higher marketing version in `app.json`, keeping package/lockfile metadata
+consistent. EAS `autoIncrement` increments build numbers, not marketing versions.
+
 Build/version numbers auto-increment on EAS (eas.json: `appVersionSource: remote`,
 `production.autoIncrement: true`). The marketing version comes from `app.json`
 (1.2.0) and is shared across iOS + Android.

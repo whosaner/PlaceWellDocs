@@ -1,6 +1,6 @@
 # PlaceWell Unified Roadmap
 
-Last updated: 2026-10-31
+Last updated: 2026-11-30
 
 **Single source of truth** for the PlaceWell ecosystem (app, QR service, UI, PDF generator, admin, business). Everything — launch status, shipped work, the prioritized backlog (the former separate todo list is folded in here), and detailed feature notes — lives in **this one file**. Nothing scattered.
 
@@ -8,7 +8,46 @@ To re-prioritize: edit the **Priority** column in the Master Priority List. Allo
 
 ---
 
-## Launch Status 🚀
+## Current source and recorded rollout status
+
+The product is now **QR-free physical labels with optional app use through one
+Order QR**, followed by Home/Search retrieval. Individual QR mode remains
+internal/legacy support, not a customer purchase choice. This refresh checked
+local code plus the November 30 Linode deployment; store consoles were not
+rechecked.
+
+- App source version is **1.2.0**. The canonical context's previous store check
+  recorded iOS 1.2.0 released on 2026-09-18; exact current Android/store status
+  requires console verification.
+- Connected Plain/QR server rollout is recorded on 2026-11-11, with spice
+  Shopify theme publication on 2026-11-12.
+- Source imports writable blanks as editable `Blank1` through `BlankN` entries.
+  This app work postdates the September release; store distribution is unverified.
+- Single-line Shopify production is implemented with explicit confirmation,
+  preserved positions/blanks, and a 498-physical-label cap. Spice uses physical
+  sheet quantities; version-6 storage uses twelve-label packs.
+- November 25 notes record matching storage-pack backend deployment. Storage
+  product activation and review-theme publication remain pending; the separate
+  storage review theme is unpublished.
+- Round Plain writable blanks now render nothing. Physical alignment, Order QR
+  setup, draft storage review, and photography remain relevant acceptance work.
+- November 30: coordinated UI/PDF/QR deployment from macOS completed. Current
+  typography, selected-color frames, and 30/20-name spice presets are deployed;
+  health, source hashes, 20 font/mode previews, and all four SKU render paths
+  passed. See `deployment/UI_Deployment.md` for checks and original backups.
+- Configurable homepage card carousel is implemented/tested locally on November
+  28. New product/collection cards can be configured without redesigning the
+  homepage. Owner-approved autoplay and real QR-free thumbnail photos are also
+  implemented locally. No upload or publication; photo/crop acceptance,
+  unpublished-theme
+  editor/destination checks, and owner acceptance remain required.
+
+See `context/PLACEWELL_CONTEXT.md` and
+`roadmap/QR_Less_Connected_Labels_Implementation_Plan.md`.
+
+## Historical 1.0/1.1 launch snapshot 🚀
+
+The following submission notes are retained as history, not current live status.
 
 - **Google Play (Android)** — ✅ version **1.0.0** is live. Version **1.1.0**, version code **18**, passed internal-track physical-device testing and was submitted for production review on **2026-08-31** with updated screenshots and deterministic reviewer QR instructions.
 - **App Store (iOS)** — ✅ version **1.0.0** is live. Version **1.1.0**, build **27**, passed TestFlight physical-device testing and was submitted for review on **2026-08-31** with eight 6.9-inch screenshots and a shared deterministic reviewer QR sheet.
@@ -34,7 +73,12 @@ Completed work, grouped. Kept brief on purpose — this roadmap is forward-looki
 
 ---
 
-## 🎯 Next Up (agreed batch, in order — re-prioritized 2026-08-09)
+## 🎯 Historical agreed batch (re-prioritized 2026-08-09)
+
+This preserves earlier priorities, not a current execution order. Stock artwork
+has since shipped, the app source is 1.2.0, and QR-free/Shopify implementation has
+advanced. Confirm remaining sequencing with the owner; do not treat the old
+review freeze or image blocker below as a current gate.
 
 The active batch, sequenced. Full rows are in the Master Priority List (Priority = `Next 1..4`); scope in Feature Details.
 
@@ -59,7 +103,7 @@ Everything open, in one table (todos + roadmap, de-duplicated). ⭐ = deeper wri
 
 | # | Item | Area | Priority | Notes |
 |---|---|---|---|---|
-| 1 | Print labels — real-world test (every style × template on real containers) | Business | High | Validate physical product + scan on real jars/bins |
+| 1 | Print labels — real-world test (every style × template on real containers) | Business | High | Validate QR-free product alignment and separate Order QR import; individual scan testing applies only to retained QR-mode labels |
 | 2 | Product photography for Etsy (10 shots) | Business | High | See `Docs/etsy/Etsy_Launch_Plan.md` |
 | 3 | Etsy listing go-live (content ready) | Business | High | Blocked on #2 photos |
 | 5 | Deferred Deep Linking ⭐ | App | High | scan→install→route straight to LabelSetup/BulkImport (today: re-scan needed) |
@@ -67,7 +111,7 @@ Everything open, in one table (todos + roadmap, de-duplicated). ⭐ = deeper wri
 | 7 | iOS WidgetKit one-tap scan widget | App | High | native Swift `placewell://scan` |
 | 8 | Etsy/Shopify in-app storefront link | App/Business | High | in-app link into storefront |
 | 9 | Firebase Analytics activation ⭐ | Ops | **Next 4** | Batch with Expo SDK 57 upgrade — **plan: `Docs/roadmap/SDK57_Upgrade_And_Analytics_Plan.md`**. + google-services.json (Android); **must update store privacy on activation** |
-| 10 | Real jar photos as default image ⭐ | App | **Next 1** | **Drop-in swap** of the 3 transparent-PNG placeholders (`spiceJar`, `storageBox`, `genericContainer`) for user-provided proper jar photos — same PNG + name-overlay convention, **one image per category** (`labelSku` unused). Update each `BASE_WIDTH/HEIGHT` + overlay `top %` to match the new art; remove dead `assets/spice_*.svg`; refresh stale `Adding_A_Category.md` (still describes the old SVG approach). Blocked on user-provided images; hold code changes until iOS is out of review. Low effort. |
+| 10 | Real jar photos as default image ⭐ | App | **Next 1** | Historical image-swap proposal; the implemented per-label remote artwork and SKU fallback architecture is #42. Confirm any remaining real-photo scope with the owner; the old 1.1 review freeze is no longer a current gate. |
 | 11 | Multi-Photo Labels (up to 3) ⭐ | App | Medium | hero + swipeable carousel; `photoUris: string[]`; extends #12's capture — **deferred from the Next batch 2026-08-09** (will ride along with / after #12) |
 | 12 | Guided jar capture — quantity fill markers ⭐ | App | **Next 2** | Manual fill scale (Full/¾/½/¼/Low) via guided camera + square-normalized image. **No AI/OCR.** Spec: `Docs/specs/PlaceWell_GuidedCapture_Spec.md` |
 | 13 | Household Sharing | App | **Next 3** | cloud sync, invite codes, roles (opt-in — keep local-first default); **changes privacy declarations**; shown in Coming Soon panel |
@@ -94,13 +138,14 @@ Everything open, in one table (todos + roadmap, de-duplicated). ⭐ = deeper wri
 | 34 | NFC Labels (tap-to-open hardware) | Business | Future | premium |
 | 35 | Auto Replenishment — AI inventory scanner | App | Future | V2; shown in Coming Soon panel |
 | 36 | New label categories (garage, kids, laundry, office, bathroom) | App | Future | V1 post-launch |
-| 37 | Shopify storefront for PlaceWell | Business | Future | dedicated storefront |
+| 37 | Shopify storefront for PlaceWell | Business | In progress | QR-free spice theme publication recorded 2026-11-12; storage remains draft/unpublished review work; single-line production implemented, multi-line fulfillment deferred |
 | 38 | Sell physical labels directly (pre-printed packs) | Business | Future | |
 | 39 | New Home-Owner Kit (boxed gifting sets) | Business | Future | move-in gifting / builder partnerships |
 | 40 | Strip unused `SYSTEM_ALERT_WINDOW` permission (Android) | Ops | Low | React Native pulls "display over other apps" into the release manifest; PlaceWell doesn't use overlays. Remove via `android.blockedPermissions` (same mechanism as the foreground-service fix). Verify in the AAB after rebuild. |
 | 41 | Firestore backups + disaster recovery | Ops | High | Real label IDs are random (`secrets.choice`) and live ONLY in Firestore — deleting `qr_codes` with no backup permanently orphans every not-yet-activated physical label (camera scans return "not a PlaceWell code"). Enable PITR + daily/weekly scheduled backups + `--delete-protection` on `placewell-prod-60ef3` `(default)`; retain allocation data/PDFs as an independent second copy. Runbook: `Docs/deployment/Firestore_Backup_And_DR_Runbook.md` |
-| 42 | Per-label remote stock images ⭐ | App/Ops | Complete | Revision 1 is deployed to Firebase Hosting and Linode with all 78 entries. App caching, fallbacks, unified rendering, photo precedence, bulk warming, production builds, and iPhone/Android validation are complete. Shipping in version 1.1.0. Authoritative plan: `Docs/roadmap/Stock_Image_Implementation_Plan.md` |
-| 43 | Scalable SKU Template Compiler | UI/PDF/Ops | Complete | SheetLabels extraction, one deterministic dual-profile recommendation/bundle per physical SKU, per-order Smart/Standard customer choice, generator-owned adjustments, production proofs, ephemeral authenticated UI workflow, and generator-discovered production registry. Spec: `Docs/specs/PlaceWell_SKU_Template_Compiler_V1_Spec.md` |
+| 42 | Per-label remote stock images ⭐ | App/Ops | Complete | Owner-approved QR-free revision 3 is deployed and verified on Firebase Hosting and Linode: 30 spices / 90 entries; 90 older immutable objects retained. The five updated bundled defaults still require an app release. App caching, fallbacks, unified rendering, photo precedence, and bulk warming remain in place. Authoritative plan: `Docs/roadmap/Stock_Image_Implementation_Plan.md` |
+| 43 | Scalable SKU Template Compiler | UI/PDF/Ops | Complete | SheetLabels extraction, one deterministic dual-profile recommendation/bundle per physical SKU, internal Plain/QR operator controls (not a customer mode choice), generator-owned adjustments, production proofs, ephemeral authenticated UI workflow, and generator-discovered production registry. Internal JSON retains `standard`/`smart`. Spec: `Docs/specs/PlaceWell_SKU_Template_Compiler_V1_Spec.md` |
+| 44 | Connected QR-free labels | UI/PDF/QR/App/Shopify | Implemented; remaining gates | Plain customer product, separate Order QR, registered named/blank IDs, app blank import, Home/Search retrieval, and confirmed single-line fulfillment. Internal Plain/QR compiler profiles remain. Installed-app alignment, full physical acceptance, multi-line fulfillment, and Order QR delivery/recovery decisions remain separate gates. See `QR_Less_Connected_Labels_Implementation_Plan.md` |
 
 ---
 
@@ -139,17 +184,31 @@ Allow up to 3 photos per label (angles, contents, on-shelf). Hero shows first ph
 Evolve #10's placeholder art into a **remote, per-label product catalog** (later
 per-quantity-level), driven by the owner's constraint: **add a new catalog item without an
 app-store release.**
-- **Verified scale:** 26 catalog items × 3 SKUs = **78 rendered masters**. Quantity expansion remains a later phase.
+- **Verified scale:** 30 catalog items × 3 SKUs = **90 rendered masters**. Quantity expansion remains a later phase.
+- **Approved and deployed expansion:** Cardamom, Garam Masala, Fenugreek Seeds,
+  and Saffron add twelve AI-assisted masters (30 spices / 90 assets total).
+  Existing 78 masters and exports are unchanged. Explicit catalog completeness,
+  four UI mappings, and macOS deployment validation are implemented. The paired
+  Firebase/Linode release was verified before the UI mappings were deployed.
+  Production checks passed all twelve new name/format preview combinations.
+- **Approved and deployed QR-free stock artwork:** all three spice-jar templates and
+  bundled Tote/Storage Box artwork now omit QR graphics and center names on
+  the whole label. All 90 masters and manifest revision 3 are deployed to
+  Firebase and Linode after separate production approval; all 180 current and
+  retained WebPs were verified. All 90 deployed UI preview-handler combinations
+  passed. The five updated bundled defaults still require an app release.
 - **Architecture:** one static manifest + immutable content-hashed **WebP q95** package published byte-identically to Firebase Hosting and Linode. The app uses ordinary Firebase HTTPS; UI/QR consumers resolve `file` locally under `/opt/placewell-stock/current`; no Firebase SDK or per-image API.
 - **Identity:** server-owned `image_key`, established `label_sku`, and `imageKey|labelSku|quantity` semantic lookup. The app never derives an art key from editable text.
 - **Fallback:** five PNGs ship in the app — 3 SKU jars plus storage-box and generic-container — with generated geometry and offline label-name overlay.
 - **App seam:** one `LabelArtwork` component owns user photo → cached/downloaded stock → bundled fallback across all surfaces.
-- **Current status:** implementation is complete and pushed. The masters repository contains
-  the 78 Git LFS sources plus the deterministic exporter and validated Firebase package.
+- **Current status:** the initial implementation is complete and pushed. The
+  latest local expansion is deployed but has not been committed or pushed.
+  The masters workspace contains 90 Git LFS-managed source PNGs plus sidecars,
+  the deterministic exporter, and the validated Firebase package.
   The QR service persists optional `image_key`; the app includes issued-metadata enrichment,
   verified persistent caching, durable user-photo ownership, native backup exclusion,
   unified `LabelArtwork` rendering across every surface, and bounded Bulk Import warming.
-  Firebase Hosting revision 1 and the production UI / QR Service `image_key`
+  Firebase Hosting/Linode revision 3 and the production UI / QR Service `image_key`
   contract are deployed and verified. The paired Firebase/Linode publication,
   immutable Linode release layout, dual-target verification, and atomic
   `current` activation are complete. Version 1.1.0 production binaries passed

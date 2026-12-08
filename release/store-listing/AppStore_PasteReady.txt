@@ -15,9 +15,9 @@ APP NAME  (limit 30 - this is 9)
 PlaceWell
 ------------------------------------------------------------------------
 
-SUBTITLE  (limit 30 - this is 26)
+SUBTITLE  (limit 30)
 ------------------------------------------------------------------------
-Scan-to-recall home labels
+Labels. Details. Easy recall.
 ------------------------------------------------------------------------
 
 PRIMARY CATEGORY:    Utilities
@@ -33,30 +33,31 @@ https://placewell.app/privacy
  2) VERSION 1.0.0 METADATA   (the version page, left sidebar)
 ########################################################################
 
-PROMOTIONAL TEXT  (limit 170 - this is ~117; editable later without review)
+PROMOTIONAL TEXT  (limit 170; editable later without review)
 ------------------------------------------------------------------------
-Beautiful QR labels for bins, jars, and spices. Scan, photograph, place, and find what you stored - no account needed.
+Beautiful labels. A useful app. Import with your included Order QR, then keep photos, locations and notes together. No account or subscription required.
 ------------------------------------------------------------------------
 
 DESCRIPTION  (limit 4000)
 ------------------------------------------------------------------------
 Everything in its place, done well.
 
-PlaceWell turns premium QR-coded labels into a calm, practical home organization system. Apply a PlaceWell label to a jar, bin, basket, drawer, or container, scan it with your phone, and create a simple record of what belongs there.
+PlaceWell pairs beautiful home labels with a useful digital record. Current PlaceWell spice and storage labels are QR-free. Apply your labels, scan the Order QR supplied with your order to import their records, then add photos, contents, locations, and notes in the app.
 
-No account is required. PlaceWell is local-first, designed for quick setup and everyday recall at home.
+Browse or search your saved records later without scanning each label. PlaceWell is local-first, with no account or subscription required.
 
 What you can do with PlaceWell:
 
-- Scan a PlaceWell QR label to set it up or open it later
-- Name each label with a clean 4-step setup flow
+- Import your label kit with the supplied Order QR
+- Name and organize individual records in a guided setup flow
 - Add a photo so you can recognize contents at a glance
 - Assign a room and zone, such as Pantry, Kitchen, Bathroom, Laundry, or Entryway
 - Record contents and notes for bins, jars, baskets, and storage containers
 - Search your labels and filter by room or zone
-- Revisit recently scanned labels from the home screen
-- Import a whole label kit by scanning an Order QR
+- Reopen your records from the home screen
 - Apply a room and zone to a full kit, then adjust individual labels when needed
+
+Already have PlaceWell QR-coded labels? The app still supports scanning those legacy labels to set up or reopen their records. Per-label QR codes are not required for current PlaceWell labels.
 
 Made for spice organization:
 
@@ -81,17 +82,17 @@ PlaceWell is especially useful for:
 
 PlaceWell by BeNiralu LLC is built for people who love an organized home but do not want cluttered systems, spreadsheets, or another required account. The design is quiet and premium: soft Porcelain Sky colors, simple flows, and just enough structure to make every label useful.
 
-Scan. Set up. Find it again.
+Label. Set up. Find it again.
 ------------------------------------------------------------------------
 
-KEYWORDS  (limit 100 - this is 85; comma-separated, NO spaces after commas)
+KEYWORDS  (limit 100; comma-separated, NO spaces after commas)
 ------------------------------------------------------------------------
-qr labels,home organization,pantry,spice labels,storage,inventory,declutter,bins,jars
+home organization,pantry,spice labels,storage,inventory,labels,bins,jars,order qr
 ------------------------------------------------------------------------
 
 WHAT'S NEW IN THIS VERSION  (v1.0.0)
 ------------------------------------------------------------------------
-Welcome to PlaceWell. Set up QR-coded home labels, add photos and locations, search your organized spaces, bulk import label kits, and track spice freshness.
+Welcome to PlaceWell. Import your labels with the supplied Order QR, add photos and locations, search your organized spaces, and track spice freshness.
 ------------------------------------------------------------------------
 
 SUPPORT URL:     https://placewell.app
