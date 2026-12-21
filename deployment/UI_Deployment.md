@@ -5,6 +5,217 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 21, 2026 per-label fitting and border clearance
+
+With owner approval, deployed six generator files at 21:12 UTC:
+`designs.py`, `renderer/cell.py`, `renderer/label_sheet.py`,
+`product_preview.py`, `sku/render_plan.py`, and `sku/production.py`.
+
+All four SKUs now fit each named label independently in production and
+storefront previews. Each starts at its calibrated preferred size and shrinks
+in 0.25 pt steps only when its own text needs it. Other ordered names and
+unordered spice presets no longer reduce its size. Words wrap only at spaces;
+unfittable names fail preflight at the existing minimum size.
+
+Bordered designs retain at least 4 pt (1.41 mm) of horizontal visible-text
+clearance inside the printed frame, including the stroke. Larger existing
+clearances, borderless designs, font/color choices, artwork, frame geometry,
+vertical placement, and QR geometry are preserved.
+
+Backup and persistent verification receipt:
+
+```text
+/opt/placewell-ui/backups/per-label-fitting-20261221T211249Z/
+/opt/placewell-ui/backups/per-label-fitting-20261221T211249Z/verified-receipt.json
+```
+
+Verification passed 93 generator/preview/compiler tests, 96 UI tests, 93
+Shopify tests, and 19 template-tool tests locally. Exact staged and deployed
+runtime checks each rendered four synthetic 20-name production orders
+(19 SALT plus one EVERGLADES per SKU): all 76 short labels kept their preferred
+size, while the four long labels fitted independently. Each runtime also passed
+24 Plain/QR preview independence checks, including reordered names.
+Twenty real public PNG/PDF previews passed across all four SKUs, both White
+modes, all three decorative backgrounds, and original/new fonts. Public White
+PDF guides retain SALT's preferred size alongside the smaller EVERGLADES.
+
+All 143 runtime files match expected hashes, and all 174 existing output/job
+files were preserved. UI restarted successfully: PID `1579857`, active, zero
+automatic restarts. QR service stayed at PID `1395170`. No dependencies,
+UI/theme files, original artwork, customer jobs, or QR allocations were changed.
+Synthetic production files were generated only in isolated verification
+directories. The older local UI order-reference correction is not part of this
+deployment, even though its source is included in the separate GitHub check-in.
+
+## December 20, 2026 editable operator backgrounds
+
+At 21:58 UTC, deployed only `app/main.py` and `app/templates/form.html` to add
+background selection to manual Spice/Storage forms and editable Shopify review.
+Both workflows support White, Ivory Marble, Emerald and Blush with all 14 fonts.
+Original purchased configurations remain in saved jobs; reviewed background
+edits reach the production order without changing that source snapshot.
+Manual defaults remain White/Ink. Emerald permits only Warm Cream; changing
+backgrounds announces any required color replacement. Decorative backgrounds
+are Plain-only, while White retains QR support.
+
+Manual and reviewed submissions validate design IDs/versions/palettes and
+preflight actual production rendering before QR allocation or job registration.
+Missing background fields preserve older import behavior; unsupported custom
+canonical SKUs retain their existing White behavior. No generator, dependency,
+QR-service, Shopify-theme or environment files changed. The unrelated local
+December 9 order-reference correction was excluded by applying only this task's
+delta to downloaded deployed source.
+
+Backup, previous/incoming files, expected runtime hashes, output inventory,
+read-only rendered forms and final receipt:
+
+```text
+/opt/placewell-ui/backups/operator-backgrounds-20261220T215850Z/
+/opt/placewell-ui/backups/operator-backgrounds-20261220T215850Z/verified-receipt.json
+```
+
+Verification: all 94 applicable exact-staged UI tests passed, including 12
+actual decorated manual label PDFs, White/new-font metadata, editable/legacy
+imports, preserved source snapshots and invalid selections rejected before
+allocation. Two unrelated order-reference tests were excluded. Chrome checked
+manual and review forms on desktop Spice/mobile Storage: all 14 fonts, four
+backgrounds, default selections, color changes, Plain/QR restrictions and
+unchanged name rows. Read-only deployed form checks and two real public
+Emerald/N02 PNG/PDF previews passed; public health is 200 and anonymous operator
+access remains 401.
+
+All 143 runtime files match expected hashes, and all 170 existing output/job
+files are unchanged. Only UI restarted: PID `1572331`, active, zero automatic
+restarts. QR service remains at PID `1395170`. No customer orders or QR
+allocations were created by deployment/verification. Physical print acceptance
+remains separate from these digital functional checks.
+
+## December 20, 2026 decorative label backend rollout
+
+With explicit owner approval, a 70-file design-only UI/PDF release was installed
+at 19:35 UTC. It adds the nine approved fonts (retaining the five existing
+fonts), original Ivory Marble/Emerald/Blush PDF artwork, strict version/palette
+validation, decorative writable blanks, production-fit previews and saved
+Shopify design metadata. Only `pdfrw==0.4` and `uharfbuzz==0.51.0` were installed;
+dependency checks passed. The 92 baseline guards matched before installation.
+
+Public verification exposed memory pressure on the 764 MB server. Two
+generator files received a guarded follow-up, completed at 20:12 UTC:
+`designs.py` now scopes mutable pdfrw forms to their output document, while
+`product_preview.py` releases decorative native image caches and completed
+document cycles, including on composition failure. Original artwork bytes
+remain unchanged; no image quality, label geometry or typography was reduced.
+After the complete verification matrix, UI memory was approximately 184 MiB
+and host available memory was 378 MiB; the earlier timeouts did not recur.
+
+Backups and persistent verification receipts:
+
+```text
+/opt/placewell-ui/backups/design-options-20261220T193554Z/
+/opt/placewell-ui/backups/design-options-memory-20261220T200510Z/
+/opt/placewell-ui/backups/design-options-memory-20261220T201211Z/verified-receipt.json
+```
+
+The first directory retains the complete previous code archive, previous
+selected files, incoming release, package baseline and output inventory. The
+final directory retains the two-file follow-up, previous versions, expected
+runtime hashes, public verification script/results and final receipt.
+
+Final verification:
+
+- All 143 guarded/released runtime files match their expected SHA-256 hashes.
+- All 170 existing output/job files retain their exact inventory/content hashes.
+- All 224 public font/background/SKU previews and 40 legacy Plain/QR previews
+  pass: valid PNG/PDF, US Letter fit-guide pages, representative fit,
+  design acknowledgement, distinct backgrounds and correct preview QR mode.
+- Six invalid design/version/palette/QR requests return 422. Shopify Origin
+  CORS and `no-store` headers pass; public health is 200 and anonymous `/ui/`
+  remains 401.
+- Local generator: 110 tests, 109 passed and one optional-fixture skip.
+  Exact deployed-baseline UI plus both fixes: all 88 applicable tests passed.
+  Two unrelated local order-reference tests are intentionally excluded.
+- Only `placewell-ui` restarted: final PID `1571514`, active, zero automatic
+  restarts. QR service remains active at PID `1395170`, unchanged.
+
+The unrelated local December 9 order-reference correction was explicitly
+excluded; deployed reference behavior is unchanged. No QR service, Apache,
+environment, Firestore allocation, customer order output, Shopify theme
+publication or mobile binary changed. The draft Shopify theme `169328640086`
+still uses browser previews and keeps decorative checkout blocked; live theme
+`168568127574` was untouched. The unpublished draft was subsequently connected
+to the verified preview endpoint on December 20 through a separate two-file
+Shopify upload. Seven real browser combinations across all four products
+verified PNGs, US Letter PDF guides and independent checkout blocking.
+The merchant subsequently published theme `169328640086` and explicitly
+authorized removing the temporary design sales gates. A three-file Shopify
+update enabled approved backgrounds/fonts while retaining PDF fit and strict
+cart design validation. All 93 storefront tests and seven live-browser
+intercepted submission checks passed. No real orders were placed; physical
+print acceptance remains pending. This did not require further backend changes.
+
+## December 9 order-reference correction - local, not deployed
+
+The approved follow-up separates the Shopify order number from its read-only
+internal production ID. New production adds `shopify_` exactly once for
+supported ordinary/prefixed references. Before claiming a new job, the UI
+also checks canonicalized historical job filenames; a previous double-prefix
+record blocks equivalent new references and retains its issued ID in review.
+Keep all persistent `shopify-jobs` records. No existing Firestore keys, PDF
+filenames, or Order QR links are migrated; retry/reprint and recovery from
+missing job records remain separate work.
+
+All 84 UI tests and local Chromium Storage/Spice/manual/historical-ID checks
+passed, including reference editing, metadata serialization, and duplicate
+rejection without real allocation. This follow-up has **not** been deployed,
+committed, or pushed. The December 20 design-only rollout preserves the editable
+review release's order-reference behavior; neither rollout includes this
+local reference correction.
+
+## December 9, 2026 editable Shopify review rollout
+
+With explicit owner approval, the editable Shopify handoff was deployed at
+01:30 UTC (December 8 locally). Import now opens **Review & Edit Label Details**
+in the shared production form before final generation. Imported quantities,
+names/casing, blanks, SKU, font/color, and mode are pre-populated but editable;
+Location, dependent Zone, and Placeholder controls are available per row or
+through Apply to All. The original source configuration stays in the job
+snapshot. Duplicate-job protection, the 498-physical-label limit, and the
+single-configured-line restriction remain.
+
+Only these four files changed on the server:
+
+- `app/main.py`
+- `app/shopify_import.py`
+- `app/templates/form.html`
+- `app/templates/shopify_import.html`
+
+Previous files, incoming copies, and checksum evidence are retained under:
+
+```text
+/opt/placewell-ui/backups/shopify-editable-review-20261209T013058Z/
+```
+
+All 113 runtime/requirements files matched the expected baseline before
+deployment and the new local source afterward. The guarded rollout compiled
+Python 3.9/Jinja templates, imported the new helper, and restarted only
+`placewell-ui`. Both services are active with zero automatic restarts; UI PID
+is `1454820`, and QR service PID remains `1395170`. Internal UI health and public
+QR health passed. Anonymous operator access still returns HTTP 401 as expected;
+no credentials or authentication settings changed.
+
+Local validation passed all 82 UI tests, mobile Storage/desktop Spice browser
+checks, and real local PDF generation from captured browser submissions with
+only allocation mocked. Live mobile Storage verification used a temporary
+localhost-only authenticated SSH tunnel, removed after testing. It verified
+24 prefilled rows, editable fields, dependent Location/Zone controls, and
+serialized metadata with no JavaScript errors. Final generation was never
+submitted. All 162 existing output/job files retained their inventory and
+content hashes.
+
+No dependencies, QR-service source, Firestore records, existing customer PDFs,
+Shopify theme/product publication, or native app binaries changed. No mobile
+rebuild is required. Source check-in and owner acceptance remain pending.
+
 ## December 8, 2026 shared font fitting rollout
 
 The approved correction measures visible horizontal glyph bounds for all

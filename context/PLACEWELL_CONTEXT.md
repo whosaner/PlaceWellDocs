@@ -1,12 +1,15 @@
 # PlaceWell - Canonical Product and Technical Context
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 This refresh was checked against local source code. The December 8 scoped
 font-fitting rollout was verified against running services, 110 runtime file
 hashes, 40 public previews, and 120 production-rendered sampler label areas.
 December 8 mobile testing and Android release are owner-reported; store
 consoles and the latest binary IDs were not independently rechecked.
+December 9 Shopify CLI/public-page checks confirmed live theme `168568127574`
+and public Storage availability. Customer-centric changes are in unpublished
+review theme `168880767062`; the companion portal ID correction is local only.
 
 ## Purpose and authority
 
@@ -54,9 +57,10 @@ Core value:
 
 The commercial focus is design-forward spice, pantry, and home-storage labels
 sold through the existing BeNiralu business. Etsy remains an established
-channel. Shopify spice product templates use `plain`; the rollout notes record
-theme publication on 2026-11-12. The newer storage product and review theme
-remain documented as draft/unpublished. Longer-term opportunities include
+channel. Shopify spice product templates use `plain`. December 9 verification confirms the
+Storage product is publicly accessible; earlier November draft notes are
+historical. Live theme `168568127574` is unchanged by the new customer-centric
+review in unpublished theme `168880767062`. Longer-term opportunities include
 broader label categories, gifting kits, and B2B homebuilder or realtor programs.
 
 ## Current stage
@@ -87,12 +91,19 @@ broader label categories, gifting kits, and B2B homebuilder or realtor programs.
   Spice quantities are physical sheets; version-6 storage quantities are
   twelve-label packs. Multi-line production and automatic retry/reprint remain
   unavailable.
-- Homepage source has Shopify-configurable image/title/caption/link cards
-  instead of the fixed formats artboard, with real QR-free product photos,
-  five-second automatic rotation, configurable timing, and accessible
-  Pause/Play/interaction/motion safeguards. This is a locally tested November 28
-  change, not an uploaded or published theme. Product-page configuration and
-  printing support remain separate from homepage merchandising.
+- The editable Shopify form was deployed December 9 at 01:30 UTC, with Location/
+  Zone controls before final generation. A later local correction separates the
+  visible Shopify reference from its internal ID, prevents repeated prefixes,
+  and preserves historical IDs/duplicate guards. All 84 UI tests passed; the ID
+  correction has not been deployed.
+- The current homepage uses a curated Shopify collection and product
+  `custom.carousel_cards` references, with QR-free imagery and existing
+  Pause/Play/interaction/reduced-motion safeguards. December 9's unpublished
+  customer-centric review adds printed-label messaging, persistent Spice/
+  Storage paths, a concrete optional-app example, and purchase reassurance.
+  All 76 storefront tests and real browser preview checks passed. Proposed
+  merchant descriptions remain staged, not applied; publication, policy/
+  included-item confirmation, and released-app demonstration remain pending.
 - The coordinated UI/PDF/QR package was deployed and verified on Linode on
   November 30. Current typography, color-matched frames, and 30/20-name spice
   presets are server-side; Shopify homepage publication remains separate.

@@ -1,6 +1,6 @@
 # Release Validation Checklist - App Store & Play Store
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09 (UTC)
 
 ## Current source and rollout evidence
 
@@ -14,10 +14,13 @@ mobile testing builds are recorded separately below.
 |---|---|---|
 | Mobile | December 8: owner reports testing changes on Android/iOS, releasing on Play Store, and completing the App Store submission walkthrough. Earlier tracked build IDs below are historical | Latest binary IDs, Apple review/publication status, and public listings not independently rechecked |
 | QR-free product | `plain` labels have no individual QR; manifest Order QR imports named labels and blanks; Home/Search retrieves records | Physical label alignment and complete installed-app Order QR acceptance |
-| Connected server pipeline | Plain/QR deployment recorded 2026-11-11 | No fresh health/config check in this refresh |
-| Shopify spice theme | Theme `167591018582` publication recorded 2026-11-12 | Latest live theme content not rechecked |
-| Shopify storage | November 25 backend rollout recorded; product remains documented DRAFT and theme `167737229398` unpublished | Desktop/mobile, cart/checkout, physical acceptance, activation/publication approval |
+| Connected server pipeline | December 9 UI rollout: all 113 runtime/requirements files matched; UI and QR services healthy with zero automatic restarts | Real customer-order acceptance remains separate |
+| Shopify spice theme | December 9 Shopify CLI confirms live theme `168568127574`; all eight targeted files matched repository HEAD before the follow-up | Customer-centric changes remain in unpublished review |
+| Shopify storage | December 9 public page and mobile review controls verified; November draft-status notes are historical | Real checkout and physical fulfillment acceptance |
+| Customer-centric storefront | Unpublished theme `168880767062`; all 76 storefront tests, zero Theme Check errors, four homepage viewport checks, and desktop Round/mobile Storage preview/cart-payload checks passed | Owner review/publication; staged Admin descriptions, policy/material/included-item confirmation, released-app demo, real checkout |
 | Fulfillment | One confirmed configured line item; preserved positions; sheet/pack quantity validation; 498 physical labels maximum | Full physical fulfillment; multi-line production and automatic retry/reprint not enabled |
+| Editable Shopify production review | Deployed December 9 at 01:30 UTC; pre-populated editable form, all 82 UI tests, and live mobile Storage review checks passed | Check-in and live operator acceptance pending; multi-line generation remains separate |
+| Shopify order-reference correction | Local single-prefix normalization, separate visible reference/internal ID, preserved historical IDs and alias duplicate checks; all 84 UI tests and local Chromium checks passed | Not deployed or checked in; preserve persistent historical job records |
 | Round Plain blanks | November 25 source renders writable blanks completely unprinted | Scoped rollout/physical approval per current deployment notes |
 | Shared PDF font fitting | December 8 approved rollout verified 110 runtime files, 40 public previews, and all 120 v2 sampler label areas against live production | Physical print acceptance |
 | QR-free stock artwork | Revision 3 deployed and byte-verified on Firebase Hosting and Linode: 90 images, 180 current/retained WebPs; all 90 deployed UI preview combinations and running portal passed; both services healthy | Installed-phone manifest refresh/download; five updated bundled defaults still require an app release |
@@ -28,6 +31,67 @@ The 90 revision-2 immutable objects remain available for older cached manifests.
 Tote/Storage Box and three fallback-jar PNGs are included in the production
 build source. Matching 1.2.1 builds and uploads have finished for both platforms;
 iOS is available in TestFlight and Android was submitted to Play internal.
+
+## December 9 customer-centric preview and portal ID correction
+
+The approved storefront work is available only in unpublished theme
+`168880767062`: https://shopplacewell.com/?preview_theme_id=168880767062.
+It preserves the live theme's current assets/settings and changes only eight
+targeted files. The live theme remains `168568127574`. Shopify Admin product
+copy was not edited; proposed titles/descriptions are in
+`Shopify/catalog/customer-centric-copy.review.json` and still require approval.
+
+Preview evidence includes all 76 storefront tests, Theme Check (394 files,
+zero errors / 49 existing warnings), 320/390/768/1440 pixel home layouts,
+long-caption growth, real Round/Storage label previews, and intercepted native
+cart submissions preserving v7 physical sheets and v6 packs. No cart mutation,
+checkout, QR allocation, app release, or publication occurred. Screenshot-only
+proofs hide unrelated Shopify preview/consent overlays locally.
+
+The portal follow-up normalizes supported Shopify reference prefixes once,
+distinguishes the order number from the read-only internal ID, and retains
+historical repeated-prefix job IDs while blocking duplicate generation through
+equivalent references. Original references remain in job provenance; no
+Firestore documents, PDFs, or issued QR links are renamed. All 84 UI tests and
+local mobile Storage/desktop Spice/manual Storage/historical-ID browser checks
+passed. This correction is local only, not deployed or pushed.
+
+## December 8 editable Shopify production review - deployed December 9 UTC
+
+The importer now leads to **Review & Edit Label Details**, not immediate
+generation. The shared Storage/Spice form preserves imported names/casing,
+blank positions, quantities, SKU, mode, font, and color on initial load while
+allowing intentional edits. Location/Zone/Placeholder controls and Apply to
+All are available; selected metadata survives registration for named labels
+and writable blanks. The original Shopify configuration and purchased
+quantity remain in the job snapshot beside the reviewed rows.
+
+The table already includes all purchased copies; its additional copies field
+defaults to 1. Final confirmation, supported-SKU validation, the 498-physical-
+label cap, unique label identities, one manifest Order QR, and duplicate-job
+protection remain. This does not enable multi-line fulfillment or update the
+paid Shopify order.
+
+Local validation passed all 82 UI tests, including non-mutating preparation,
+unchanged Plain/QR printing, editable metadata/blank positions, quantity
+limits, actual PDFs, and duplicate rejection. Real Chromium checks cover
+mobile Storage and desktop Spice review, dependent dropdowns, Apply to All,
+editable names/style/color/SKU, final posted metadata, and the unchanged manual
+Storage form.
+
+The four coordinated UI runtime/template files were deployed on December 9
+at 01:30 UTC after a baseline audit. Post-deployment verification matched all
+113 runtime/requirements files. Live mobile Storage review through an
+authenticated SSH tunnel verified 24 prefilled rows, editable fields,
+dependent Location/Zone controls, and serialized per-row metadata without
+JavaScript errors. Final generation was not submitted; the inventory and
+hashes of all 162 existing output/job files were unchanged.
+
+Public Basic Auth remains enabled. Both services are active with zero automatic
+restarts; the QR service PID is unchanged. No dependencies, native app binaries,
+Firestore records, or customer PDFs were changed. Source check-in and owner
+acceptance remain pending. Backup and rollout details are recorded in
+`../deployment/UI_Deployment.md`.
 
 ## December 7 shared PDF font fitting - deployed December 8
 
