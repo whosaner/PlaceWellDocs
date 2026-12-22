@@ -5,6 +5,53 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 22, 2026 complete GitHub main release
+
+With explicit owner approval, deployed complete committed UI and QR Service
+source plus the generator runtime package. This includes the previously held
+order-reference fix; there is no separate feature-only production variant.
+GitHub `main` is the canonical source:
+
+```text
+PlaceWellUI:           db12a5a372f2bda1f032078c78c0c4dadcdab58e
+PlaceWellPdfGenerator: 2da22e846ab4fdebd065b7068ae6f84146febdc0
+PlaceWellQRService:    078e461d902b4ac113cb9c939605e43513fe2a10
+```
+
+New manual and reviewed Shopify orders support individual label fonts,
+backgrounds and colors, including writable blanks and private production-backed
+previews. New physical labels save versioned immutable print designs through
+the creation-only allocation endpoint. Existing orders and Firestore labels
+are not migrated. Starting font sizes increase by 15%, retaining the 72 pt
+maximum; fitting still reduces only the label whose own text needs it.
+Shopify order references normalize repeated prefixes and block equivalent
+existing local jobs without changing historical IDs.
+
+Verification on production Python 3.9 passed all 102 UI tests, 16 synthetic
+production checks covering 320 named labels across all four SKUs, both modes,
+and legacy/per-label metadata, plus isolated creation/conflict checks with the
+real Google SDK and a fake database. Live checks passed four manual/review
+forms, 16 private previews, 20 public storefront previews, service health,
+order-reference normalization, allocation-contract validation, and unchanged
+operator authentication. No real allocation was performed.
+
+All 194 release files match the committed source hashes. All 174 existing
+output/job files and production credentials are unchanged; no output files or
+customer orders were created by verification. No dependencies, Shopify theme,
+mobile binary, or historical Firestore documents were changed. Both services
+are active with zero automatic restarts: UI PID `1588834`, QR PID `1588832`.
+Broad legacy allocation idempotency and mixed-line-item orders remain separate
+backlog work.
+
+Rollback backup and persistent verification evidence:
+
+```text
+/opt/placewell-ui/backups/full-main-20261222T123852Z/verified-receipt.json
+/opt/placewell-ui/backups/full-main-20261222T123852Z/live-verification.json
+/opt/placewell-ui/deployed-main.json
+/opt/placewell-service/deployed-main.json
+```
+
 ## December 21, 2026 per-label fitting and border clearance
 
 With owner approval, deployed six generator files at 21:12 UTC:
