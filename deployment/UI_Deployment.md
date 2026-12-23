@@ -5,6 +5,34 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 23, 2026 Storage label-set dropdown
+
+Deployed complete UI `main` commit
+`dcb297062104d65b8d3d00e591b2b184163e2881`. The manual Storage form now offers
+Custom, Kids Room, Garage and Basement. Each predefined set loads the exact 12
+approved Shopify catalog names into editable rows, filling three four-label
+sheets. Rows inherit current design/location defaults and retain independent
+styling. Replacing edited rows requires confirmation; Custom entry and imported
+Shopify review behavior are preserved.
+
+All 104 UI tests passed locally and against the production Python runtime.
+Desktop/mobile Chrome checks verified every preset, all 36 canonical names,
+sheet counts, serialization, independent styles, replacement cancellation,
+Custom entry, and unaffected Spice/Shopify review forms. Live form checks and
+all 195 source hashes passed. All 174 existing output/job files are unchanged;
+verification created no output files or real allocations.
+
+Only the UI restarted: PID `1596160`, active with zero automatic restarts.
+QR service PID `1588832`, generator source, dependencies, environment and
+historical data are unchanged. Production remains on canonical GitHub `main`,
+without a separate feature-only source variant.
+
+```text
+/opt/placewell-ui/backups/storage-presets-20261223T122607Z/verified-receipt.json
+/opt/placewell-ui/deployed-main.json
+/opt/placewell-service/deployed-main.json
+```
+
 ## December 22, 2026 complete GitHub main release
 
 With explicit owner approval, deployed complete committed UI and QR Service
