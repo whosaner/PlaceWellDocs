@@ -5,6 +5,35 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 27, 2026 automatic kitchen artwork matching
+
+With owner approval, deployed UI `main` commit
+`4f6347de7ff885ff6086ebb8866bfa961b1d6702` at 19:04 UTC. Spice names pasted
+through Category → Custom, typed, or renamed now pick up matching kitchen
+stock artwork and freshness automatically. Matching ignores case, plurals and
+descriptive words, supports a short alternate-name list, and adjusts freshness
+for words like Seeds or Sticks. Ambiguous or unknown names stay without
+artwork, and operator-edited fields are never overwritten. Storage and imported
+Shopify review rows are unchanged unless renamed.
+
+Only four files changed: `app/main.py`, `app/order_builder.py`,
+`app/templates/form.html` and `README.md`. Before installation, all four live
+files matched the previous commit `dcb2970`. All 108 UI tests passed locally on
+Python 3.9, and a headless Chrome check covered paste, rename, preserved manual
+edits and preset renames. Live checks passed health, Spice/Storage forms,
+authentication on the new endpoint and public `/ui`, and expected matches. All
+30 kitchen items have live artwork for every spice SKU. Verification created no
+output files or allocations.
+
+Only the UI restarted: PID `5147`, active with zero automatic restarts. QR
+Service, generator, dependencies, environment and historical data are
+unchanged.
+
+```text
+/opt/placewell-ui/backups/kitchen-name-matching-20261227T190448Z/verified-receipt.json
+/opt/placewell-ui/deployed-main.json
+```
+
 ## December 23, 2026 Storage label-set dropdown
 
 Deployed complete UI `main` commit
