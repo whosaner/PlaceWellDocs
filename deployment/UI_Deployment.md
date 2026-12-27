@@ -5,6 +5,36 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 27, 2026 location set once per form
+
+With owner approval, deployed UI `main` commit
+`e1acab95ecc2918cf7c5aca4f64547899c0186cf` at 19:30 UTC. Label rows no longer
+show a category field; each uses the form's Spice or Storage category.
+Location, Zone and Placeholder are set once under **Location for All Labels**
+and apply to rows immediately, replacing **Apply to All**. Each row keeps its
+fields behind a **Change location** link; changed rows show their values, keep
+them when the shared values change, and **Use defaults** restores the shared
+values. Imported Shopify rows that differ from the first row show their own
+values. Freshness remains a visible per-label column for spice.
+
+Four files changed: `README.md`, `app/static/style.css` (cache version 12),
+`app/templates/form.html` and `tests/test_artwork_routes.py`. Before
+installation, all 67 tracked repository files matched `3fe4447`. All 108 UI
+tests passed locally and on production Python; the server run created no
+files. Headless Chrome checks covered shared-value updates, per-row overrides,
+Use defaults, custom paste with matching, Storage rows, no horizontal scrolling
+at 1280 px, and the submitted category, location and placeholder for each row.
+Live checks passed health, both forms, the stylesheet, matching, and public
+`/ui` authentication.
+
+Only the UI restarted: PID `6464`, active with zero automatic restarts. QR
+Service, generator, dependencies, environment and historical data are unchanged.
+
+```text
+/opt/placewell-ui/backups/location-once-20261227T193045Z/verified-receipt.json
+/opt/placewell-ui/deployed-main.json
+```
+
 ## December 27, 2026 stacked label row fields
 
 With owner approval, deployed UI `main` commit
