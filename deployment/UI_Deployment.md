@@ -5,6 +5,32 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 27, 2026 label rows shown as text with Edit
+
+With owner approval, deployed UI `main` commit
+`2a6c7a8f53a9701b7a6a89d921fda33b7084303d` at 20:26 UTC. Each label row now
+shows only the name as an editable field. Design, artwork, freshness and any
+row-specific location appear as text. A row's **Edit** button shows that row's
+fields and becomes **Done**. **Preview label** is now a text link, and the
+artwork Preview button is removed. The artwork preview API itself is unchanged.
+
+Four files changed: `README.md`, `app/static/style.css` (cache version 13),
+`app/templates/form.html` and `tests/test_artwork_routes.py`. Before
+installation, all 67 tracked repository files matched `e1acab9`. All 108 UI
+tests passed locally and on production Python; the server run created no
+files. Headless Chrome checks on both forms covered the text view, Edit/Done,
+row changes reflected in the text, the Preview label dialog, and no
+horizontal scrolling at 1280 px. Live checks passed health, both forms, the
+stylesheet, matching, and public `/ui` authentication.
+
+Only the UI restarted: PID `7401`, active with zero automatic restarts. QR
+Service, generator, dependencies, environment and historical data are unchanged.
+
+```text
+/opt/placewell-ui/backups/row-edit-20261227T202549Z/verified-receipt.json
+/opt/placewell-ui/deployed-main.json
+```
+
 ## December 27, 2026 location set once per form
 
 With owner approval, deployed UI `main` commit
