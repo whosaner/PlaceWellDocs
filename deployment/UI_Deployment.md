@@ -5,6 +5,32 @@
 **Auth:** HTTP Basic Auth (username + password via Apache)
 **Internal port:** 8080 (localhost only — Apache proxies to it)
 
+## December 27, 2026 stacked label row fields
+
+With owner approval, deployed UI `main` commit
+`3fe4447ae65945540a4fcedde97c80ae7f87cb88` at 19:16 UTC. Each label row now
+stacks Category, Location and Zone in one column and Placeholder and Freshness
+in another, each with a small label above its dropdown, so row details no longer
+require horizontal scrolling. Storage rows show Location/Zone and Placeholder.
+Field names, values and submission are unchanged.
+
+Four files changed: `app/templates/form.html`, `app/static/style.css`
+(cache version 11), and the two test files that the earlier matching release
+had not installed. Production now matches every tracked file in this commit.
+All 108 UI tests passed locally and on production Python; the server run
+created no files. Headless Chrome checks confirmed no horizontal scrolling at
+1280 px, preserved values, Location → Zone updates and automatic matching.
+Live checks passed health, both forms, the stylesheet, matching, and public
+`/ui` authentication.
+
+Only the UI restarted: PID `5669`, active with zero automatic restarts. QR
+Service, generator, dependencies, environment and historical data are unchanged.
+
+```text
+/opt/placewell-ui/backups/stacked-row-fields-20261227T191636Z/verified-receipt.json
+/opt/placewell-ui/deployed-main.json
+```
+
 ## December 27, 2026 automatic kitchen artwork matching
 
 With owner approval, deployed UI `main` commit
